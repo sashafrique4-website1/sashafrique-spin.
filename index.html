@@ -78,7 +78,6 @@ footer a{color:#888}
 <div class="wrap">
   <header>
     <div class="brand">
-      <svg width="40" height="24" viewBox="0 0 96 58" aria-hidden="true"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></svg>
       Sash Afrique
     </div>
     <button class="sound" id="soundBtn" type="button" aria-pressed="false">🔇 Sound off</button>
@@ -197,12 +196,12 @@ function wheelSVG() {
     p += `<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z" fill="${prize ? '#FAB202' : '#151515'}" stroke="#0b0b0b" stroke-width="3"/>`;
     const deg = i * 360 / SEG;
     if (prize) p += `<g transform="rotate(${deg} ${c} ${c})"><text x="${c}" y="${c - 118}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#111">5%</text><text x="${c}" y="${c - 92}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="17" fill="#111" letter-spacing="2">OFF</text></g>`;
-    else p += `<g transform="rotate(${deg} ${c} ${c}) translate(${c - 16} ${c - 132}) scale(.34)"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></g>`;
+    else p += `<g transform="rotate(${deg} ${c} ${c})"><circle cx="${c}" cy="${c - 120}" r="6" fill="#FAB202"/></g>`;
   }
   let dots = ''; for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; dots += `<circle cx="${c + 197 * Math.cos(t)}" cy="${c + 197 * Math.sin(t)}" r="3.2" fill="${i % 2 ? '#fff' : '#FAB202'}"/>`; }
   return `<svg class="pointer" viewBox="0 0 44 54"><path d="M22 54 L4 12 A20 20 0 1 1 40 12 Z" fill="#fff" stroke="#0b0b0b" stroke-width="3"/><circle cx="22" cy="18" r="7" fill="#FAB202"/></svg>
   <svg class="wheel" viewBox="-6 -6 412 412"><circle cx="200" cy="200" r="203" fill="#0b0b0b" stroke="#FAB202" stroke-width="6"/><g class="rot" style="transform-origin:200px 200px">${p}</g>${dots}</svg>
-  <div class="hub"><svg width="56%" viewBox="0 0 96 58"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></svg></div>`;
+  <div class="hub"></div>`;
 }
 $('wheelA').innerHTML = wheelSVG(); $('wheelB').innerHTML = wheelSVG();
 // idle drift on the landing wheel
