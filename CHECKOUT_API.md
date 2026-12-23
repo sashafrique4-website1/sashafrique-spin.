@@ -1,12 +1,12 @@
 # Using Spin & Win codes at sashafrique.com checkout
 
-Spin & Win codes (format `SA5-XXXX-XXXX`) give **5% off**. Each code works **once**, **only on website orders**, and only with the WhatsApp number the winner verified. The website checkout must check and use the code through the Spin & Win backend.
+Spin & Win codes (format `SA5-XXXX-XXXX`) give **5% off**. Each code works **once**, **only on website orders**, and only with the phone number the winner verified by SMS. The website checkout must check and use the code through the Spin & Win backend.
 
 **Call these from the website's server, never from the browser.** The API key must stay secret.
 
-- **Endpoint:** the Apps Script web app `/exec` URL (in `index.html` as `API_URL`)
+- **Endpoint:** `https://script.google.com/macros/s/AKfycbzFag1hc50gTn32IdAP3gL6tSGoL_orYVx0UC2QkaXClzxgW_D37_1I9KkNfRnq0_KC/exec`
 - **Method:** `POST`, header `Content-Type: text/plain;charset=utf-8`, body is JSON. Follow redirects (Apps Script answers through a 302).
-- **Key:** `CHECKOUT_API_KEY`, a long random value set in Apps Script → Project Settings → Script Properties. Share it only with the website developer.
+- **Key:** `CHECKOUT_API_KEY`, a long random value set in Apps Script → Project Settings → Script Properties. Sent to you separately. Never put it in website code that runs in the browser, and never commit it to GitHub.
 
 ## 1. Check the code (when the customer taps "Apply")
 
@@ -16,7 +16,7 @@ Spin & Win codes (format `SA5-XXXX-XXXX`) give **5% off**. Each code works **onc
 
 Valid → `{ "ok": true, "valid": true, "discount_pct": 5, "code": "SA5-7KQM-2XRB", "first_name": "Ama", "expires_at": "2027-01-12T23:59:59Z" }`
 
-Show 5% off the eligible product subtotal (before delivery). This call does **not** use the code.
+Show 5% off the product subtotal (before delivery). This call does **not** use the code.
 
 ## 2. Use the code (only when the order is confirmed or paid)
 
