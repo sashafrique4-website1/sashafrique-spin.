@@ -202,7 +202,7 @@ $('ov').onclick = e => { if (e.target === $('ov')) closeOv(); };
 
 async function loadStats() {
   const r = await refreshState(); if (!r.ok) return;
-  const items = [['Visits', r.visits], ['Codes sent', r.otp_sent], ['Verified', r.verified], ['Vouchers issued', r.vouchers_issued], ['Active', r.vouchers_active], ['Redeemed', r.vouchers_redeemed], ['Expired', r.vouchers_expired], ['Cancelled', r.vouchers_cancelled], ['Redemption rate', r.redemption_rate + '%']];
+  const items = [['Visits', r.visits], ['Codes sent', r.otp_sent], ['Verified', r.verified], ['Vouchers issued', r.vouchers_issued], ['Active', r.vouchers_active], ['Redeemed', r.vouchers_redeemed], ['Expired', r.vouchers_expired], ['Cancelled', r.vouchers_cancelled], ['Redemption rate', r.redemption_rate + '%'], ['Codes left', r.codes_left]];
   $('stats').innerHTML = items.map(([k, v]) => `<div class="stat"><small>${k}</small><div>${v}</div></div>`).join('');
 }
 let ALL = [];

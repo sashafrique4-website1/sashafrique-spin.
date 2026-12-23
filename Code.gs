@@ -10,7 +10,7 @@
  * Every valid participant gets exactly one 5% voucher per verified phone.
  */
 
-var VERSION = '1.2.0';
+var VERSION = '1.3.0';
 var DISCOUNT_PCT = 5; // fixed by the approved campaign — not a setting
 
 var SHEETS = {
@@ -21,6 +21,9 @@ var SHEETS = {
          'locked_until', 'first_name', 'last_name', 'marketing_consent', 'verified_at'],
   Audit: ['ts', 'actor', 'action', 'phone', 'code', 'details'],
   Events: ['date', 'type', 'count'],
+  // One-time coupon codes already created in the sashafrique.com coupon system.
+  // Winners are given the next 'available' code, so their code works at checkout.
+  CodePool: ['code', 'status', 'phone', 'issued_at'],
   Settings: ['key', 'value', 'note']
 };
 
@@ -32,6 +35,7 @@ var DEFAULT_SETTINGS = [
   ['campaign_start', '', 'ISO date-time, Ghana time = UTC. Blank = open immediately'],
   ['campaign_end', '2027-01-12T23:59:59Z', 'Last moment a voucher can be won'],
   ['voucher_expiry', '2027-01-12T23:59:59Z', 'Last moment a voucher can be redeemed — CONFIRM'],
+  ['code_source', 'pool', 'pool (codes from the CodePool sheet, already created on the website) | generate'],
   ['otp_mode', 'dev', 'dev (code shown on screen, testing only) | arkesel | hubtel | mnotify'],
   ['otp_minutes', '5', 'OTP validity in minutes'],
   ['otp_max_attempts', '5', 'Wrong codes allowed before a cooldown'],
@@ -95,7 +99,9 @@ function sheetStore_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   function sh(name) { return ss.getSheetByName(name); }
   function rows(name) {
-    var s = sh(name), h = SHEETS[name], n = s.getLastRow();
+    var s = sh(name), h = SHEETS[name];
+    if (!s) return [];
+    var n = s.getLastRow();
     if (n < 2) return [];
     return s.getRange(2, 1, n - 1, h.length).getValues().map(function (r, i) {
       var o = { _row: i + 2 }; h.forEach(function (k, j) { o[k] = r[j] instanceof Date ? r[j].toISOString() : String(r[j]); }); return o;
@@ -103,7 +109,7 @@ function sheetStore_() {
   }
   function find(name, key, val) {
     var s = sh(name), col = SHEETS[name].indexOf(key) + 1;
-    if (s.getLastRow() < 2) return null;
+    if (!s || s.getLastRow() < 2) return null;
     var hit = s.getRange(2, col, s.getLastRow() - 1, 1).createTextFinder(String(val)).matchEntireCell(true).findNext();
     if (!hit) return null;
     var r = s.getRange(hit.getRow(), 1, 1, SHEETS[name].length).getValues()[0], o = { _row: hit.getRow() };
@@ -432,19 +438,50 @@ function apiSpin_(req) {
     var state = campaignState_(s);
     if (state !== 'live') fail_('campaign_' + state, state === 'closed' ? 'This campaign has ended. Thank you for celebrating with us.' : 'The campaign is not open right now.');
     var o = p.store.find('Otps', 'phone', phone) || {};
-    var code, tries = 0;
-    do { code = newCode_(); tries++; } while (p.store.find('Vouchers', 'code', code) && tries < 10);
-    if (tries >= 10) fail_('server_error', 'Please try again.');
+    var code, pooled = null;
+    if ((s.code_source || 'pool') === 'generate') {
+      var tries = 0;
+      do { code = newCode_(); tries++; } while (p.store.find('Vouchers', 'code', code) && tries < 10);
+      if (tries >= 10) fail_('server_error', 'Please try again.');
+    } else {
+      pooled = nextPoolCode_(p.store);
+      if (!pooled) {
+        audit_('system', 'pool_empty', phone, '', 'No available codes in CodePool');
+        fail_('out_of_codes', 'Sorry, all available codes have been given out for now. Please check back soon.');
+      }
+      code = String(pooled.code).trim().toUpperCase();
+    }
     v = {
       code: code, phone: phone, first_name: o.first_name || '', last_name: o.last_name || '', status: 'issued',
       issued_at: iso_(now), expires_at: s.voucher_expiry || s.campaign_end, redeemed_at: '', order_ref: '', redeemed_by: '',
       cancelled_at: '', cancel_reason: '', marketing_consent: o.marketing_consent || 'no', discount_pct: DISCOUNT_PCT, campaign_id: s.campaign_id
     };
     p.store.insert('Vouchers', v);
+    if (pooled) {
+      pooled.status = 'issued'; pooled.phone = phone; pooled.issued_at = iso_(now);
+      p.store.update('CodePool', pooled);
+      var left = poolLeft_(p.store);
+      if (left <= 10) audit_('system', 'pool_low', '', '', left + ' codes left in CodePool');
+    }
     audit_('system', 'voucher_issued', phone, code, DISCOUNT_PCT + '% off');
     event_('voucher_issued');
     return ok_({ repeat: false, voucher: voucherView_(v, s) });
   });
+}
+
+function poolAvailable_(r) { return String(r.status || '').trim().toLowerCase() === 'available' && String(r.code || '').trim() !== ''; }
+function poolLeft_(store) { return store.all('CodePool').filter(poolAvailable_).length; }
+/** Next unused pool code that has not already been given to someone. */
+function nextPoolCode_(store) {
+  var rows = store.all('CodePool');
+  for (var i = 0; i < rows.length; i++) {
+    if (!poolAvailable_(rows[i])) continue;
+    if (store.find('Vouchers', 'code', String(rows[i].code).trim().toUpperCase())) {
+      rows[i].status = 'issued'; store.update('CodePool', rows[i]); continue;
+    }
+    return rows[i];
+  }
+  return null;
 }
 
 // ───────────────────────── admin API ─────────────────────────
@@ -485,7 +522,7 @@ function apiAdminStats_(req) {
   return ok_({
     state: campaignState_(s), visits: ev.visit || 0, otp_sent: ev.otp_sent || 0, verified: ev.verified || 0,
     vouchers_issued: issued, vouchers_active: count('issued'), vouchers_redeemed: redeemed, vouchers_expired: count('expired'),
-    vouchers_cancelled: count('cancelled'), redemption_rate: issued ? Math.round(redeemed / issued * 1000) / 10 : 0
+    vouchers_cancelled: count('cancelled'), codes_left: (s.code_source || 'pool') === 'generate' ? '—' : poolLeft_(st), redemption_rate: issued ? Math.round(redeemed / issued * 1000) / 10 : 0
   });
 }
 

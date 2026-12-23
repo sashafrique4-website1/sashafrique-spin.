@@ -10,6 +10,8 @@ function freshBackend() {
   const B = require(path.join(__dirname, 'Code.gs'));
   const tables = {}; Object.keys(B.SHEETS).forEach(n => tables[n] = []);
   B.DEFAULT_SETTINGS.forEach(d => tables.Settings.push({ key: d[0], value: d[1], note: d[2] }));
+  const AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', rc = () => Array.from(crypto.randomBytes(8), b => AL[b % 31]).join('');
+  for (let i = 0; i < 40; i++) { const c = rc(); tables.CodePool.push({ code: 'SA5-' + c.slice(0, 4) + '-' + c.slice(4), status: 'available', phone: '', issued_at: '' }); }
   const clock = { t: Date.parse('2027-01-02T10:00:00Z') };
   const cache = {}; const sms = [];
   const props = { TOKEN_SECRET: 'test-secret', ADMIN_PASSWORD: 'admin-pass', STAFF_PASSWORD: 'staff-pass', CHECKOUT_API_KEY: 'ck-key' };
@@ -284,4 +286,50 @@ test('SMS mode: provider errors inside a 200 reply are treated as failures', asy
   assert.equal(ok.ok, true); assert.equal(ok.dev_code, undefined, 'no code on screen in SMS mode');
   assert.equal(env.sms[0].opt.headers['api-key'], 'k');
   assert.deepEqual(JSON.parse(env.sms[0].opt.payload).recipients, ['233241234567']);
+});
+
+test('winners get codes from the website coupon list, in order, once each', async () => {
+  const env = freshBackend();
+  const r1 = env.call('spin', { token: await verifiedToken(env, '0241111111') });
+  const r2 = env.call('spin', { token: await verifiedToken(env, '0242222222') });
+  assert.equal(r1.voucher.code, env.tables.CodePool[0].code);
+  assert.equal(r2.voucher.code, env.tables.CodePool[1].code);
+  assert.equal(env.tables.CodePool[0].status, 'issued');
+  assert.equal(env.tables.CodePool[0].phone, '233241111111');
+  assert.equal(env.tables.CodePool[2].status, 'available');
+});
+
+test('a pool code already given out is skipped', async () => {
+  const env = freshBackend();
+  env.tables.Vouchers.push({ code: env.tables.CodePool[0].code, phone: '233249999999', status: 'issued' });
+  const r = env.call('spin', { token: await verifiedToken(env) });
+  assert.equal(r.voucher.code, env.tables.CodePool[1].code);
+});
+
+test('when the coupon list runs out, nobody gets a code the website does not know', async () => {
+  const env = freshBackend();
+  env.tables.CodePool.length = 0;
+  env.tables.CodePool.push({ code: 'SA5-LAST-ONEE', status: 'available', phone: '', issued_at: '' });
+  assert.equal(env.call('spin', { token: await verifiedToken(env, '0241111111') }).voucher.code, 'SA5-LAST-ONEE');
+  assert.ok(env.tables.Audit.some(a => a.action === 'pool_low'));
+  const r = env.call('spin', { token: await verifiedToken(env, '0242222222') });
+  assert.equal(r.ok, false); assert.equal(r.error, 'out_of_codes');
+  assert.ok(env.tables.Audit.some(a => a.action === 'pool_empty'));
+  assert.equal(env.tables.Vouchers.length, 1);
+});
+
+test('admin stats show how many coupon codes are left', async () => {
+  const env = freshBackend();
+  env.call('spin', { token: await verifiedToken(env) });
+  const login = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 'pool1' });
+  const st = env.call('adminStats', { token: login.token });
+  assert.equal(st.codes_left, 39);
+});
+
+test('generate mode still makes random codes', async () => {
+  const env = freshBackend();
+  env.store.setSetting('code_source', 'generate');
+  const r = env.call('spin', { token: await verifiedToken(env) });
+  assert.match(r.voucher.code, /^SA5-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.equal(env.tables.CodePool[0].status, 'available');
 });
