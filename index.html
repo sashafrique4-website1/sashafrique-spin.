@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sash Afrique 5th Anniversary Spin &amp; Win</title>
+<meta name="description" content="Five years of celebrating achievers. Spin for your anniversary surprise. Every verified participant wins 5% OFF.">
+<meta property="og:title" content="Sash Afrique 5th Anniversary Spin & Win">
+<meta property="og:description" content="Five years of celebrating achievers. Every verified participant wins 5% OFF.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FAB202;--k:#0b0b0b;--k2:#161616;--k3:#222;--w:#fff;--mut:#a8a8a8;--red:#ff6b5b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--k);color:var(--w);font-family:Montserrat,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(120% 60% at 50% 0%,#2a2108 0%,var(--k) 60%) fixed}
+.wrap{max-width:460px;margin:0 auto;padding:22px 20px calc(36px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
+.sound{background:none;border:1px solid #333;color:var(--mut);border-radius:20px;padding:6px 12px;font:600 12px Montserrat;cursor:pointer}
+.screen{display:none;flex:1;flex-direction:column;animation:in .35s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kicker{color:var(--y);font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+h1{font-family:'Playfair Display',serif;font-style:italic;font-size:46px;line-height:1.05;text-align:center;margin:8px 0 10px}
+h1 em{color:var(--y)}
+h2{font-size:24px;line-height:1.25;font-weight:800;text-align:center;margin-bottom:10px}
+.sub{color:#d9d9d9;font-size:15px;line-height:1.55;text-align:center}
+.badge{margin:16px auto 0;background:var(--y);color:#111;font-weight:800;font-size:14px;border-radius:30px;padding:9px 18px;text-align:center}
+.wheelbox{position:relative;width:min(84vw,340px);aspect-ratio:1;margin:24px auto 18px}
+.wheelbox svg.wheel{width:100%;height:100%;filter:drop-shadow(0 10px 40px rgba(250,178,2,.25))}
+.pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:44px;height:54px;z-index:3;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.hub{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--k);border:4px solid var(--y);display:flex;align-items:center;justify-content:center;z-index:2}
+.btn{display:block;width:100%;border:0;border-radius:16px;background:var(--y);color:#111;font:800 17px Montserrat;letter-spacing:.04em;padding:17px;cursor:pointer;text-align:center;text-decoration:none;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--w);border:1.5px solid #3a3a3a}
+.btn.spin{font-size:22px;padding:20px;letter-spacing:.12em;box-shadow:0 8px 30px rgba(250,178,2,.35)}
+.btn+.btn{margin-top:12px}
+.note{color:var(--mut);font-size:12.5px;text-align:center;margin-top:12px;line-height:1.5}
+.card{background:var(--k2);border:1px solid #2a2a2a;border-radius:18px;padding:18px}
+.terms{margin-top:18px}
+.terms h3{font-size:13px;letter-spacing:.12em;color:var(--y);margin-bottom:8px}
+.terms ul{padding-left:18px;color:#cfcfcf;font-size:13px;line-height:1.6}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:#ddd}
+input[type=text],input[type=tel]{width:100%;background:#111;border:1.5px solid #333;border-radius:12px;color:#fff;font:600 17px Montserrat;padding:14px}
+input:focus{outline:none;border-color:var(--y)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;line-height:1.5;color:#d6d6d6}
+.check input{width:20px;height:20px;accent-color:var(--y);flex:none;margin-top:1px}
+.check a{color:var(--y)}
+.err{color:var(--red);font-size:13.5px;font-weight:600;text-align:center;min-height:20px;margin:12px 0 4px}
+.otp{display:flex;gap:8px;justify-content:center;margin:22px 0 8px}
+.otp input{width:46px;height:58px;text-align:center;font:800 24px Montserrat;padding:0;border-radius:12px;background:#111;border:1.5px solid #333;color:#fff}
+.otp input:focus{border-color:var(--y)}
+.link{background:none;border:0;color:var(--y);font:700 14px Montserrat;cursor:pointer;padding:6px}
+.link[disabled]{color:#666}
+.devbar{background:#3a2c00;border:1px dashed var(--y);color:var(--y);font-size:12.5px;font-weight:700;border-radius:12px;padding:10px 12px;text-align:center;margin-bottom:14px}
+.win{text-align:center}
+.win .big{font-size:64px;font-weight:800;color:var(--y);line-height:1;margin:6px 0}
+.code{margin:20px 0 8px;border:2px dashed var(--y);border-radius:16px;padding:16px;background:#141007}
+.code small{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.12em;margin-bottom:6px}
+.code b{font-size:28px;letter-spacing:.08em;font-weight:800}
+.status{display:inline-block;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.redeem{text-align:left;font-size:14px;line-height:1.6;color:#d6d6d6;margin:16px 0}
+.spacer{flex:1;min-height:16px}
+footer{color:#666;font-size:11.5px;text-align:center;margin-top:22px;line-height:1.6}
+footer a{color:#888}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+.center{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:10px}
+.spinner{width:36px;height:36px;border:3px solid #333;border-top-color:var(--y);border-radius:50%;animation:rot 0.9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="40" height="24" viewBox="0 0 96 58" aria-hidden="true"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></svg>
+      Sash Afrique
+    </div>
+    <button class="sound" id="soundBtn" type="button" aria-pressed="false">🔇 Sound off</button>
+  </header>
+
+  <!-- loading -->
+  <section class="screen on" id="s-loading"><div class="center"><div class="spinner"></div></div></section>
+
+  <!-- landing -->
+  <section class="screen" id="s-landing">
+    <div class="kicker">5th Anniversary</div>
+    <h1>Spin &amp; <em>Win</em></h1>
+    <p class="sub">Five years of celebrating achievers.<br>Spin for your anniversary surprise.</p>
+    <div class="wheelbox" id="wheelA"></div>
+    <div class="badge">Every verified participant wins 5% OFF</div>
+    <div class="spacer"></div>
+    <button class="btn" id="startBtn" type="button" style="margin-top:20px">LET'S GO</button>
+    <p class="note">One verified participant, one anniversary reward.</p>
+    <div class="card terms" id="termsBox">
+      <h3>CAMPAIGN TERMS</h3>
+      <ul id="termsList"></ul>
+    </div>
+  </section>
+
+  <!-- details -->
+  <section class="screen" id="s-details">
+    <div class="kicker">Step 1 of 2</div>
+    <h2 style="margin-top:8px">Verify your number</h2>
+    <p class="sub">Enter your name and WhatsApp number. We'll send you a one-time code to verify your number.</p>
+    <form id="detailsForm" novalidate>
+      <div class="row">
+        <div><label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="40" required></div>
+        <div><label for="ln">Last name</label><input type="text" id="ln" autocomplete="family-name" maxlength="40" required></div>
+      </div>
+      <label for="ph">WhatsApp / mobile number</label>
+      <input type="tel" id="ph" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" maxlength="20" required>
+      <div class="check"><input type="checkbox" id="consent"><label for="consent" style="margin:0;font-weight:500">I accept the campaign terms. Sash Afrique will use my name and number only to verify me, prevent duplicate entries and manage my reward.<span id="privacyLink"></span></label></div>
+      <div class="check"><input type="checkbox" id="marketing"><label for="marketing" style="margin:0;font-weight:500">Optional: send me future offers from Sash Afrique.</label></div>
+      <div class="err" id="detailsErr"></div>
+      <button class="btn" type="submit" id="sendBtn">SEND MY CODE</button>
+    </form>
+    <button class="btn ghost" type="button" data-go="landing">Back</button>
+  </section>
+
+  <!-- otp -->
+  <section class="screen" id="s-otp">
+    <div class="kicker">Step 2 of 2</div>
+    <h2 style="margin-top:8px">Enter your code</h2>
+    <div class="devbar" id="devbar" hidden></div>
+    <p class="sub">We sent a 6-digit code to <b id="maskedPhone"></b>.</p>
+    <div class="otp" id="otpBoxes"></div>
+    <div class="err" id="otpErr"></div>
+    <button class="btn" type="button" id="verifyBtn" disabled>VERIFY</button>
+    <div style="text-align:center;margin-top:14px">
+      <button class="link" type="button" id="resendBtn" disabled>Resend code</button> ·
+      <button class="link" type="button" data-go="details">Change number</button>
+    </div>
+  </section>
+
+  <!-- ready / spin -->
+  <section class="screen" id="s-ready">
+    <div class="kicker">You're verified</div>
+    <h2 style="margin-top:8px" id="readyTitle">Ready to reveal your anniversary reward?</h2>
+    <div class="wheelbox" id="wheelB"></div>
+    <div class="err" id="spinErr"></div>
+    <button class="btn spin" type="button" id="spinBtn">SPIN NOW</button>
+    <p class="note">Every verified participant wins 5% OFF. The wheel is just for fun.</p>
+  </section>
+
+  <!-- result -->
+  <section class="screen" id="s-result">
+    <div class="win" id="resultBox"></div>
+  </section>
+
+  <!-- closed / paused / not started / error -->
+  <section class="screen" id="s-message">
+    <div class="center" id="messageBox"></div>
+  </section>
+
+  <footer id="footer">© Sash Afrique Ltd · Celebrating and empowering achievers</footer>
+</div>
+
+<script>
+// ─── configuration ───
+// After deploying Code.gs as a web app, paste its /exec URL here.
+const API_URL = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+const qs = new URLSearchParams(location.search);
+const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('api')) || API_URL;
+
+const $ = id => document.getElementById(id);
+let CFG = null, phone = '', token = '', resendTimer = null, soundOn = false;
+const store = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { const m = {}; return { getItem: k => m[k] || null, setItem: (k, v) => m[k] = v }; } })();
+const device = store.getItem('sa5_device') || (() => { const d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.setItem('sa5_device', d); return d; })();
+
+async function api(action, body = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, device, ...body }) });
+  if (!r.ok) throw new Error('network');
+  return r.json();
+}
+function show(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+const fmtDate = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' }) + ' (Ghana time)' : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ─── wheel ───
+const SEG = 10; // 5 "5% OFF" segments alternating with 5 brand segments
+function wheelSVG() {
+  const c = 200, r = 192, a = 2 * Math.PI / SEG; let p = '';
+  for (let i = 0; i < SEG; i++) {
+    const a0 = i * a - Math.PI / 2 - a / 2, a1 = a0 + a;
+    const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
+    const prize = i % 2 === 0;
+    p += `<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z" fill="${prize ? '#FAB202' : '#151515'}" stroke="#0b0b0b" stroke-width="3"/>`;
+    const deg = i * 360 / SEG;
+    if (prize) p += `<g transform="rotate(${deg} ${c} ${c})"><text x="${c}" y="${c - 118}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#111">5%</text><text x="${c}" y="${c - 92}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="17" fill="#111" letter-spacing="2">OFF</text></g>`;
+    else p += `<g transform="rotate(${deg} ${c} ${c}) translate(${c - 16} ${c - 132}) scale(.34)"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></g>`;
+  }
+  let dots = ''; for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; dots += `<circle cx="${c + 197 * Math.cos(t)}" cy="${c + 197 * Math.sin(t)}" r="3.2" fill="${i % 2 ? '#fff' : '#FAB202'}"/>`; }
+  return `<svg class="pointer" viewBox="0 0 44 54"><path d="M22 54 L4 12 A20 20 0 1 1 40 12 Z" fill="#fff" stroke="#0b0b0b" stroke-width="3"/><circle cx="22" cy="18" r="7" fill="#FAB202"/></svg>
+  <svg class="wheel" viewBox="-6 -6 412 412"><circle cx="200" cy="200" r="203" fill="#0b0b0b" stroke="#FAB202" stroke-width="6"/><g class="rot" style="transform-origin:200px 200px">${p}</g>${dots}</svg>
+  <div class="hub"><svg width="56%" viewBox="0 0 96 58"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></svg></div>`;
+}
+$('wheelA').innerHTML = wheelSVG(); $('wheelB').innerHTML = wheelSVG();
+// idle drift on the landing wheel
+let idle = 0; (function drift() { idle += 0.12; const g = $('wheelA').querySelector('.rot'); if (g) g.style.transform = `rotate(${idle}deg)`; requestAnimationFrame(drift); })();
+
+// sound: off by default; simple synthesized ticks
+let actx = null;
+$('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off'; $('soundBtn').setAttribute('aria-pressed', soundOn); if (soundOn && !actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } };
+function tick(freq = 1400, dur = 0.03, vol = 0.12) {
+  if (!soundOn || !actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+}
+
+/** Spins and settles on a 5% OFF segment. Every yellow segment says 5% OFF, so there is no near-miss. */
+function spinWheel(el) {
+  return new Promise(res => {
+    const g = el.querySelector('.rot');
+    const target = 360 * 6 + (Math.floor(Math.random() * 5) * 2) * (360 / SEG) * -1 + 360; // land on a prize segment centre
+    const over = 9; // drift just past the centre, then settle back
+    const T1 = 4600, T2 = 700, t0 = performance.now(); let lastSeg = -1;
+    const end1 = target + over;
+    function frame(now) {
+      const t = now - t0; let ang;
+      if (t < T1) { const u = t / T1; ang = end1 * (1 - Math.pow(1 - u, 3.2)); }
+      else if (t < T1 + T2) { const u = (t - T1) / T2; ang = end1 - over * (0.5 - 0.5 * Math.cos(Math.PI * u)); }
+      else { g.style.transform = `rotate(${target}deg)`; tick(900, 0.08, 0.15); return res(); }
+      g.style.transform = `rotate(${ang}deg)`;
+      const seg = Math.floor((ang + 18) / 36); if (seg !== lastSeg) { lastSeg = seg; tick(); }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+// ─── boot ───
+async function boot() {
+  if (API.startsWith('PASTE_')) return message('⚙️', 'Almost ready', 'This campaign page is not connected yet.');
+  try { CFG = await api('config'); } catch (e) { return message('📶', 'Connection problem', 'We could not load the campaign. Check your internet connection and refresh.', true); }
+  if (!CFG.ok) return message('⚠️', 'Something went wrong', CFG.message || 'Please refresh and try again.', true);
+  api('track', { type: 'visit' }).catch(() => { });
+  const list = $('termsList');
+  const terms = (CFG.terms || []).slice();
+  if (CFG.end) terms.unshift('Win by ' + fmtDate(CFG.end) + '.');
+  if (CFG.voucher_expiry) terms.push('Vouchers must be redeemed by ' + fmtDate(CFG.voucher_expiry) + '.');
+  terms.push('Phone verification reduces repeat entries but cannot guarantee one person, one number. Sash Afrique may review suspicious claims.');
+  list.innerHTML = terms.map(t => `<li>${esc(t)}</li>`).join('');
+  if (CFG.privacy_url) $('privacyLink').innerHTML = ` <a href="${esc(CFG.privacy_url)}" target="_blank" rel="noopener">Privacy notice</a>`;
+  if (CFG.state === 'closed') return message('🎉', 'This campaign has ended', 'Thank you for celebrating five years with Sash Afrique. Already won? Verify your number to see your code.', false, true);
+  if (CFG.state === 'paused') return message('⏸️', 'Taking a short pause', 'The anniversary Spin & Win is paused. Please check back soon.', true);
+  if (CFG.state === 'not_started') return message('⏳', 'Coming soon', 'The anniversary Spin & Win opens ' + fmtDate(CFG.start) + '.', true);
+  show('landing');
+}
+function message(icon, title, text, retry, allowLookup) {
+  $('messageBox').innerHTML = `<div style="font-size:56px">${icon}</div><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p>` +
+    (allowLookup ? '<button class="btn" style="margin-top:14px" id="lookupBtn">SEE MY CODE</button>' : '') +
+    (retry ? '<button class="btn ghost" style="margin-top:14px" onclick="location.reload()">Refresh</button>' : '');
+  if (allowLookup) $('lookupBtn').onclick = () => { $('consent').closest('.check').hidden = true; $('marketing').closest('.check').hidden = true; show('details'); };
+  show('message');
+}
+$('startBtn').onclick = () => { api('track', { type: 'form_start' }).catch(() => { }); show('details'); setTimeout(() => $('fn').focus(), 350); };
+
+// ─── details → OTP ───
+$('detailsForm').onsubmit = async e => {
+  e.preventDefault(); $('detailsErr').textContent = '';
+  const first = $('fn').value.trim(), last = $('ln').value.trim(), ph = $('ph').value.trim();
+  const lookup = $('consent').closest('.check').hidden;
+  if (!lookup && (!first || !last)) return $('detailsErr').textContent = 'Please enter your first and last name.';
+  if (ph.replace(/\D/g, '').length < 9) return $('detailsErr').textContent = 'Please enter your WhatsApp number.';
+  if (!lookup && !$('consent').checked) return $('detailsErr').textContent = 'Please accept the campaign terms to continue.';
+  $('sendBtn').disabled = true; $('sendBtn').textContent = 'SENDING…';
+  try {
+    const r = await api('requestOtp', { first_name: first, last_name: last, phone: ph, consent: $('consent').checked, marketing: $('marketing').checked });
+    if (!r.ok) { $('detailsErr').textContent = r.message; return; }
+    phone = ph; $('maskedPhone').textContent = r.phone_masked;
+    $('devbar').hidden = !r.dev_code; if (r.dev_code) $('devbar').textContent = 'DEVELOPMENT MODE — no SMS sent. Test code: ' + r.dev_code;
+    buildOtp(); startResend(r.resend_in || 60); show('otp'); setTimeout(() => $('otpBoxes').firstChild.focus(), 350);
+  } catch (err) { $('detailsErr').textContent = 'Connection problem. Please try again.'; }
+  finally { $('sendBtn').disabled = false; $('sendBtn').textContent = 'SEND MY CODE'; }
+};
+
+function buildOtp() {
+  const box = $('otpBoxes'); box.innerHTML = ''; $('otpErr').textContent = '';
+  for (let i = 0; i < 6; i++) {
+    const inp = document.createElement('input'); inp.type = 'tel'; inp.inputMode = 'numeric'; inp.maxLength = 1; inp.autocomplete = i === 0 ? 'one-time-code' : 'off'; inp.setAttribute('aria-label', 'Digit ' + (i + 1));
+    inp.oninput = () => {
+      const v = inp.value.replace(/\D/g, '');
+      if (v.length > 1) { fillOtp(v); return; }
+      inp.value = v; if (v && inp.nextSibling) inp.nextSibling.focus(); checkOtp();
+    };
+    inp.onkeydown = e => { if (e.key === 'Backspace' && !inp.value && inp.previousSibling) inp.previousSibling.focus(); };
+    inp.onpaste = e => { e.preventDefault(); fillOtp((e.clipboardData || window.clipboardData).getData('text')); };
+    box.appendChild(inp);
+  }
+}
+function fillOtp(s) { const d = s.replace(/\D/g, '').slice(0, 6).split(''); [...$('otpBoxes').children].forEach((b, i) => b.value = d[i] || ''); checkOtp(); }
+function otpVal() { return [...$('otpBoxes').children].map(b => b.value).join(''); }
+function checkOtp() { $('verifyBtn').disabled = otpVal().length !== 6; if (otpVal().length === 6) $('verifyBtn').click(); }
+function startResend(sec) {
+  clearInterval(resendTimer); let s = sec; const b = $('resendBtn'); b.disabled = true;
+  resendTimer = setInterval(() => { s--; b.textContent = s > 0 ? `Resend code (${s}s)` : 'Resend code'; if (s <= 0) { clearInterval(resendTimer); b.disabled = false; } }, 1000);
+  b.textContent = `Resend code (${s}s)`;
+}
+$('resendBtn').onclick = () => $('detailsForm').requestSubmit();
+let verifying = false;
+$('verifyBtn').onclick = async () => {
+  if (verifying || otpVal().length !== 6) return; verifying = true;
+  $('verifyBtn').disabled = true; $('verifyBtn').textContent = 'CHECKING…'; $('otpErr').textContent = '';
+  try {
+    const r = await api('verifyOtp', { phone, code: otpVal() });
+    if (!r.ok) { $('otpErr').textContent = r.message + (r.attempts_left ? ` (${r.attempts_left} tries left)` : ''); fillOtp(''); $('otpBoxes').firstChild.focus(); return; }
+    token = r.token;
+    $('readyTitle').textContent = r.first_name ? `You're verified, ${r.first_name}! Ready to reveal your anniversary reward?` : `You're verified! Ready to reveal your anniversary reward?`;
+    show('ready');
+  } catch (e) { $('otpErr').textContent = 'Connection problem. Please try again.'; }
+  finally { verifying = false; $('verifyBtn').textContent = 'VERIFY'; $('verifyBtn').disabled = otpVal().length !== 6; }
+};
+
+// ─── spin ───
+$('spinBtn').onclick = async () => {
+  $('spinBtn').disabled = true; $('spinErr').textContent = '';
+  const call = api('spin', { token }).catch(() => ({ ok: false, message: 'Connection problem. Please try again.' }));
+  const [r] = await Promise.all([call, spinWheel($('wheelB'))]);
+  if (!r.ok) { $('spinErr').textContent = r.message; $('spinBtn').disabled = false; if (r.error === 'not_verified') setTimeout(() => show('details'), 1500); return; }
+  await new Promise(x => setTimeout(x, 450)); // brief anticipation pause
+  showResult(r.voucher, r.repeat);
+};
+
+function showResult(v, repeat) {
+  const box = $('resultBox');
+  const waNum = (CFG.whatsapp || '').replace(/\D/g, '');
+  const codeBlock = `<div class="code"><small>YOUR UNIQUE CODE</small><b id="codeText">${esc(v.code)}</b></div>
+    <button class="btn ghost" id="copyBtn" type="button">COPY CODE</button>`;
+  const orderBtns = `<a class="btn" id="orderBtn" href="${esc(CFG.order_url || 'https://sashafrique.com/order')}" target="_blank" rel="noopener">ORDER NOW</a>` +
+    (waNum ? `<a class="btn ghost" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hello Sash Afrique, I won 5% OFF in the anniversary Spin & Win. My code is ' + v.code + '.')}" target="_blank" rel="noopener">CHAT WITH US ON WHATSAPP</a>` : '');
+  if (v.status === 'issued') {
+    box.innerHTML = (repeat
+      ? `<div class="kicker">Welcome back</div><h2 style="margin-top:8px">Your anniversary reward is already waiting</h2><p class="sub">Here is your existing 5% discount code.</p>`
+      : `<div class="kicker">${v.first_name ? 'Congratulations, ' + esc(v.first_name) : 'Congratulations'}</div><h2 style="margin-top:8px">YOU'VE WON!</h2><div class="big">5% OFF</div><p class="sub">your Sash Afrique order</p>`) +
+      codeBlock +
+      `<p class="note">Valid until ${esc(fmtDate(v.expires_at))}</p>
+      <div class="card redeem"><b style="color:#FAB202">How to use it</b><br>Copy your unique anniversary code and use it when placing your order. You'll need to provide the WhatsApp number you verified to claim your reward. Our team will validate your code and apply your discount before confirming payment.</div>` + orderBtns;
+    if (!repeat) confetti();
+  } else if (v.status === 'redeemed') {
+    box.innerHTML = `<div style="font-size:56px;margin-top:20px">💛</div><h2>Already redeemed</h2><p class="sub">This anniversary voucher has already been redeemed. Thank you for celebrating five years with Sash Afrique.</p><div class="code"><small>YOUR CODE</small><b>${esc(v.code)}</b></div>`;
+  } else if (v.status === 'expired') {
+    box.innerHTML = `<div style="font-size:56px;margin-top:20px">⌛</div><h2>Voucher expired</h2><p class="sub">This anniversary voucher has expired. Thank you for being part of our celebration.</p>`;
+  } else {
+    box.innerHTML = `<div style="font-size:56px;margin-top:20px">ℹ️</div><h2>Voucher not valid</h2><p class="sub">This voucher is no longer valid. If you think this is a mistake, please contact Sash Afrique.</p>` + (waNum ? `<a class="btn" style="margin-top:16px" href="https://wa.me/${waNum}" target="_blank" rel="noopener">CONTACT US</a>` : '');
+  }
+  show('result');
+  const cb = $('copyBtn');
+  if (cb) cb.onclick = async () => {
+    try { await navigator.clipboard.writeText(v.code); } catch (e) { const t = document.createElement('textarea'); t.value = v.code; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    cb.textContent = 'COPIED ✓'; setTimeout(() => cb.textContent = 'COPY CODE', 2000); api('track', { type: 'copy_code' }).catch(() => { });
+  };
+  const ob = $('orderBtn'); if (ob) ob.addEventListener('click', () => api('track', { type: 'order_click' }).catch(() => { }));
+}
+
+// ─── confetti ───
+function confetti() {
+  const c = $('confetti'), x = c.getContext('2d'); c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; x.scale(devicePixelRatio, devicePixelRatio);
+  const cols = ['#FAB202', '#ffffff', '#1E9E57', '#9B1B30', '#FAB202'];
+  const ps = Array.from({ length: 160 }, () => ({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function f(now) {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(p => { p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    if (now - t0 < 4500) requestAnimationFrame(f); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })(t0);
+}
+
+boot();
+</script>
+</body>
+</html>

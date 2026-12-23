@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Spin &amp; Win Admin · Sash Afrique</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FAB202;--k:#0e0e0e;--k2:#171717;--line:#2a2a2a;--mut:#9a9a9a;--g:#3ccf7a;--r:#ff6b5b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--k);color:#fff;font:500 14px Montserrat,system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--k);z-index:5}
+.top b{font-size:15px}.top .sp{flex:1}
+.pill{border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.live{background:#123d24;color:var(--g)}.paused{background:#3d3212;color:var(--y)}.closed,.not_started{background:#3d1612;color:var(--r)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{background:var(--k2);border:1px solid var(--line);color:#ddd;font:700 13px Montserrat;padding:9px 16px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--y);color:#111;border-color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.stat{background:var(--k2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat small{color:var(--mut);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.stat div{font-size:30px;font-weight:800;margin-top:6px}
+.card{background:var(--k2);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h3{font-size:15px;margin-bottom:12px}
+input,select,textarea{background:#0b0b0b;border:1.5px solid #333;border-radius:10px;color:#fff;font:600 14px Montserrat;padding:11px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--y)}
+label{display:block;font-weight:700;font-size:12px;color:#ccc;margin:12px 0 5px}
+.btn{background:var(--y);color:#111;border:0;border-radius:10px;font:800 13px Montserrat;padding:11px 16px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid #3a3a3a}.btn.danger{background:#3a1410;color:var(--r);border:1.5px solid #5a2018}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1;min-width:140px}.row>.btn{flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #1f1f1f;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#1c1c1c}
+.st{font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.st.issued{color:var(--y)}.st.redeemed{color:var(--g)}.st.expired,.st.cancelled{color:var(--r)}
+.msg{margin-top:10px;font-weight:600;min-height:18px}.msg.ok{color:var(--g)}.msg.bad{color:var(--r)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.04em}
+.login{max-width:360px;margin:12vh auto;padding:0 20px}
+.note{color:var(--mut);font-size:12px;line-height:1.5}
+.detail dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0 16px}.detail dt{color:var(--mut)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:20;overflow:auto}
+.overlay.on{display:flex}.overlay .card{max-width:520px;width:100%}
+.warn{background:#2b2208;border:1px solid #5a4510;color:var(--y);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <svg width="64" height="38" viewBox="0 0 96 58"><rect x="8" y="0" width="80" height="7" fill="#FAB202"/><rect x="26" y="15" width="8" height="28" fill="#1E9E57"/><rect x="44" y="15" width="8" height="28" fill="#fff"/><rect x="62" y="15" width="8" height="28" fill="#9B1B30"/><rect x="8" y="51" width="80" height="7" fill="#FAB202"/></svg>
+  <h2 style="margin:14px 0 4px">Spin &amp; Win Admin</h2>
+  <p class="note">Staff only. Your name is recorded on every action.</p>
+  <form id="loginForm">
+    <label>Your name</label><input id="lname" autocomplete="name" required>
+    <label>Password</label><input id="lpw" type="password" autocomplete="current-password" required>
+    <button class="btn" style="width:100%;margin-top:16px">SIGN IN</button>
+    <div class="msg bad" id="lmsg"></div>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <div class="top"><b>Spin &amp; Win Admin</b><span class="pill" id="statePill"></span><span class="sp"></span><span class="note" id="who"></span><button class="btn ghost" id="logout">Sign out</button></div>
+  <main>
+    <div class="tabs">
+      <button data-tab="redeem" class="on">Check &amp; redeem</button>
+      <button data-tab="overview">Overview</button>
+      <button data-tab="vouchers">All vouchers</button>
+      <button data-tab="settings" data-admin>Campaign settings</button>
+      <button data-tab="audit">Audit log</button>
+    </div>
+
+    <section data-pane="redeem">
+      <div class="card">
+        <h3>Check a voucher</h3>
+        <p class="note">Search by voucher code, customer name, WhatsApp number or order reference.</p>
+        <div class="row" style="margin-top:10px"><input id="q" placeholder="e.g. SA5-7KQM-2XRB or 024 123 4567"><button class="btn" id="qBtn">SEARCH</button></div>
+        <div class="msg" id="qmsg"></div>
+      </div>
+      <div class="card"><table><thead><tr><th>Code</th><th>Customer</th><th>Phone</th><th>Status</th><th>Issued</th></tr></thead><tbody id="qres"></tbody></table></div>
+    </section>
+
+    <section data-pane="overview" hidden>
+      <div class="grid" id="stats"></div>
+      <p class="note" style="margin-top:12px">Visits and verifications are counted per day by the backend. Refreshes when you open this tab.</p>
+    </section>
+
+    <section data-pane="vouchers" hidden>
+      <div class="card"><div class="row"><select id="filter"><option value="">All statuses</option><option>issued</option><option>redeemed</option><option>expired</option><option>cancelled</option></select><button class="btn ghost" id="exportBtn" data-admin>EXPORT CSV</button></div></div>
+      <div class="card"><table><thead><tr><th>Code</th><th>Customer</th><th>Phone</th><th>Status</th><th>Issued</th><th>Order ref</th></tr></thead><tbody id="allres"></tbody></table><p class="note" id="allnote" style="margin-top:10px"></p></div>
+    </section>
+
+    <section data-pane="settings" hidden>
+      <div class="warn">The reward is fixed at <b>5% OFF</b> for every verified participant and cannot be changed here. Every change below is recorded in the audit log with your name.</div>
+      <div class="card"><h3>Campaign status</h3><div class="row"><select id="status"><option value="live">Live</option><option value="paused">Paused</option><option value="closed">Closed</option></select><button class="btn" id="statusBtn">UPDATE STATUS</button></div><p class="note" style="margin-top:8px">Pausing or closing keeps every record. Winners can still look up their code.</p></div>
+      <div class="card"><h3>Settings</h3><div id="settingsForm"></div><button class="btn" id="saveBtn" style="margin-top:16px">SAVE CHANGES</button><div class="msg" id="smsg"></div></div>
+    </section>
+
+    <section data-pane="audit" hidden>
+      <div class="card"><table><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Code</th><th>Details</th></tr></thead><tbody id="auditres"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="ov"><div class="card detail" id="ovBody"></div></div>
+
+<script>
+const API_URL = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+const qs = new URLSearchParams(location.search);
+const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('api')) || API_URL;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' }) : '—';
+let token = sessionStorage.getItem('sa5_admin') || '', role = sessionStorage.getItem('sa5_role') || '', who = sessionStorage.getItem('sa5_who') || '';
+const device = sessionStorage.getItem('sa5_dev') || (() => { const d = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()); sessionStorage.setItem('sa5_dev', d); return d; })();
+
+async function api(action, body = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, device, ...body }) });
+  const j = await r.json();
+  if (!j.ok && (j.error === 'not_signed_in')) { logout(); }
+  return j;
+}
+function logout() { sessionStorage.removeItem('sa5_admin'); token = ''; $('appView').hidden = true; $('loginView').hidden = false; }
+$('logout').onclick = logout;
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('lmsg').textContent = '';
+  try {
+    const r = await api('adminLogin', { name: $('lname').value, password: $('lpw').value });
+    if (!r.ok) return $('lmsg').textContent = r.message;
+    token = r.token; role = r.role; who = r.name;
+    sessionStorage.setItem('sa5_admin', token); sessionStorage.setItem('sa5_role', role); sessionStorage.setItem('sa5_who', who);
+    $('lpw').value = ''; enter();
+  } catch (err) { $('lmsg').textContent = 'Could not reach the server.'; }
+};
+
+function enter() {
+  $('loginView').hidden = true; $('appView').hidden = false;
+  $('who').textContent = who + ' · ' + role;
+  document.querySelectorAll('[data-admin]').forEach(el => el.hidden = role !== 'admin');
+  refreshState(); $('q').focus();
+}
+async function refreshState() { const r = await api('adminStats'); if (r.ok) { $('statePill').textContent = r.state.replace('_', ' '); $('statePill').className = 'pill ' + r.state; } return r; }
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  ({ overview: loadStats, vouchers: loadAll, settings: loadSettings, audit: loadAudit }[b.dataset.tab] || (() => { }))();
+});
+
+function rowsHTML(list, withRef) {
+  return list.map((v, i) => `<tr class="click" data-i="${i}"><td class="mono">${esc(v.code)}</td><td>${esc(v.first_name + ' ' + v.last_name)}</td><td>${esc(v.phone)}</td><td><span class="st ${v.status}">${v.status}</span></td><td>${fmt(v.issued_at)}</td>${withRef ? `<td>${esc(v.order_ref)}</td>` : ''}</tr>`).join('');
+}
+function bindRows(tbody, list) { tbody.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openVoucher(list[tr.dataset.i])); }
+
+async function search(autoOpen = true) {
+  const q = $('q').value.trim(); $('qmsg').textContent = ''; $('qmsg').className = 'msg';
+  if (!q) return;
+  const r = await api('adminSearch', { q });
+  if (!r.ok) { $('qmsg').textContent = r.message; $('qmsg').className = 'msg bad'; return; }
+  $('qres').innerHTML = rowsHTML(r.results); bindRows($('qres'), r.results);
+  if (!r.results.length) { $('qmsg').textContent = 'No voucher found. Check the code or number with the customer.'; $('qmsg').className = 'msg bad'; }
+  if (autoOpen && r.results.length === 1) openVoucher(r.results[0]);
+}
+$('qBtn').onclick = () => search(); $('q').onkeydown = e => { if (e.key === 'Enter') search(); };
+
+function openVoucher(v) {
+  const can = v.status === 'issued';
+  $('ovBody').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 class="mono" style="font-size:20px;margin:0">${esc(v.code)}</h3><button class="btn ghost" onclick="closeOv()">Close</button></div>
+  <dl><dt>Status</dt><dd><span class="st ${v.status}">${v.status}</span></dd><dt>Customer</dt><dd>${esc(v.first_name + ' ' + v.last_name)}</dd><dt>Verified number</dt><dd>${esc(v.phone)}</dd>
+  <dt>Discount</dt><dd>5% OFF</dd><dt>Issued</dt><dd>${fmt(v.issued_at)}</dd><dt>Expires</dt><dd>${fmt(v.expires_at)}</dd>
+  ${v.redeemed_at ? `<dt>Redeemed</dt><dd>${fmt(v.redeemed_at)} by ${esc(v.redeemed_by)}</dd><dt>Order ref</dt><dd>${esc(v.order_ref)}</dd>` : ''}
+  ${v.cancelled_at ? `<dt>Cancelled</dt><dd>${fmt(v.cancelled_at)}: ${esc(v.cancel_reason)}</dd>` : ''}
+  <dt>Marketing consent</dt><dd>${esc(v.marketing_consent || 'no')}</dd></dl>
+  ${can ? `<div class="card" style="background:#101010"><h3>Mark redeemed</h3><p class="note">Only after confirming the order qualifies. Confirm the customer's WhatsApp number matches the one above.</p>
+    <label>Order reference (required)</label><input id="ref" placeholder="e.g. 2205">
+    <label>Customer's WhatsApp number (optional check)</label><input id="rphone" placeholder="024 123 4567">
+    <label>Note (optional)</label><input id="rnote">
+    <button class="btn" id="redeemBtn" style="margin-top:12px;width:100%">MARK AS REDEEMED</button></div>
+    ${role === 'admin' ? `<div class="card" style="background:#101010"><h3>Cancel voucher</h3><label>Reason (required)</label><input id="creason"><button class="btn danger" id="cancelBtn" style="margin-top:12px;width:100%">CANCEL VOUCHER</button></div>` : ''}` : ''}
+  <div class="msg" id="omsg"></div>`;
+  $('ov').classList.add('on');
+  if ($('redeemBtn')) $('redeemBtn').onclick = async () => {
+    if (!$('ref').value.trim()) { $('omsg').textContent = 'Enter the order reference.'; $('omsg').className = 'msg bad'; return; }
+    if (!confirm(`Mark ${v.code} as redeemed against order ${$('ref').value.trim()}? This cannot be undone.`)) return;
+    const r = await api('adminRedeem', { code: v.code, order_ref: $('ref').value, phone: $('rphone').value, note: $('rnote').value });
+    if (!r.ok) { $('omsg').textContent = r.message; $('omsg').className = 'msg bad'; return; }
+    openVoucher(r.voucher); $('omsg').textContent = '✓ Redeemed. Apply 5% to the eligible order.'; $('omsg').className = 'msg ok'; search(false);
+  };
+  if ($('cancelBtn')) $('cancelBtn').onclick = async () => {
+    if (!$('creason').value.trim()) { $('omsg').textContent = 'A reason is required.'; $('omsg').className = 'msg bad'; return; }
+    if (!confirm(`Cancel ${v.code}? The customer will no longer be able to use it.`)) return;
+    const r = await api('adminCancel', { code: v.code, reason: $('creason').value });
+    if (!r.ok) { $('omsg').textContent = r.message; $('omsg').className = 'msg bad'; return; }
+    openVoucher(r.voucher); $('omsg').textContent = 'Voucher cancelled.'; $('omsg').className = 'msg ok';
+  };
+}
+function closeOv() { $('ov').classList.remove('on'); }
+$('ov').onclick = e => { if (e.target === $('ov')) closeOv(); };
+
+async function loadStats() {
+  const r = await refreshState(); if (!r.ok) return;
+  const items = [['Visits', r.visits], ['Codes sent', r.otp_sent], ['Verified', r.verified], ['Vouchers issued', r.vouchers_issued], ['Active', r.vouchers_active], ['Redeemed', r.vouchers_redeemed], ['Expired', r.vouchers_expired], ['Cancelled', r.vouchers_cancelled], ['Redemption rate', r.redemption_rate + '%']];
+  $('stats').innerHTML = items.map(([k, v]) => `<div class="stat"><small>${k}</small><div>${v}</div></div>`).join('');
+}
+let ALL = [];
+async function loadAll() {
+  const r = await api('adminSearch', { q: '' }); if (!r.ok) return;
+  ALL = r.results; renderAll();
+  $('allnote').textContent = r.total > 100 ? `Showing latest 100 of ${r.total}. Use search or export for the full list.` : `${r.total} voucher(s).`;
+}
+function renderAll() { const f = $('filter').value; const list = ALL.filter(v => !f || v.status === f); $('allres').innerHTML = rowsHTML(list, true); bindRows($('allres'), list); }
+$('filter').onchange = renderAll;
+$('exportBtn').onclick = async () => {
+  const r = await api('adminExport'); if (!r.ok) return alert(r.message);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.csv], { type: 'text/csv' })); a.download = r.filename; a.click();
+};
+
+let SETTINGS = [];
+async function loadSettings() {
+  const r = await api('adminSettings'); if (!r.ok) return;
+  SETTINGS = r.settings;
+  const st = SETTINGS.find(s => s.key === 'campaign_status'); $('status').value = st ? st.value : 'live';
+  $('settingsForm').innerHTML = SETTINGS.filter(s => s.key !== 'campaign_status').map(s => `<label>${esc(s.key.replace(/_/g, ' '))}</label>
+    ${s.key.startsWith('terms_') ? `<textarea rows="2" data-k="${s.key}">${esc(s.value)}</textarea>` : `<input data-k="${s.key}" value="${esc(s.value)}">`}
+    <div class="note">${esc(s.note)}</div>`).join('');
+}
+$('statusBtn').onclick = async () => {
+  const v = $('status').value;
+  if (!confirm(`Set the campaign to "${v}"?`)) return;
+  const r = await api('adminSaveSettings', { settings: { campaign_status: v } });
+  $('smsg').textContent = r.ok ? 'Status updated.' : r.message; $('smsg').className = 'msg ' + (r.ok ? 'ok' : 'bad'); refreshState();
+};
+$('saveBtn').onclick = async () => {
+  const ch = {}; document.querySelectorAll('[data-k]').forEach(el => ch[el.dataset.k] = el.value.trim());
+  const r = await api('adminSaveSettings', { settings: ch });
+  $('smsg').textContent = r.ok ? (r.changed.length ? 'Saved: ' + r.changed.join(', ') : 'No changes.') : r.message;
+  $('smsg').className = 'msg ' + (r.ok ? 'ok' : 'bad'); refreshState();
+};
+async function loadAudit() {
+  const r = await api('adminAudit'); if (!r.ok) return;
+  $('auditres').innerHTML = r.rows.map(a => `<tr><td>${fmt(a.ts)}</td><td>${esc(a.actor)}</td><td>${esc(a.action.replace(/_/g, ' '))}</td><td class="mono">${esc(a.code)}</td><td class="note">${esc(a.details)}</td></tr>`).join('');
+}
+
+if (API.startsWith('PASTE_')) { $('lmsg').textContent = 'Not connected yet: add the Apps Script URL to admin.html.'; }
+else if (token) enter();
+</script>
+</body>
+</html>
