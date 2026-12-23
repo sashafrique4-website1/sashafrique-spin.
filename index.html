@@ -104,13 +104,13 @@ footer a{color:#888}
   <section class="screen" id="s-details">
     <div class="kicker">Step 1 of 2</div>
     <h2 style="margin-top:8px">Verify your number</h2>
-    <p class="sub">Enter your name and WhatsApp number. We'll send you a one-time code to verify your number.</p>
+    <p class="sub">Enter your name and mobile number. We'll text you a one-time code to verify your number.</p>
     <form id="detailsForm" novalidate>
       <div class="row">
         <div><label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name" maxlength="40" required></div>
         <div><label for="ln">Last name</label><input type="text" id="ln" autocomplete="family-name" maxlength="40" required></div>
       </div>
-      <label for="ph">WhatsApp / mobile number</label>
+      <label for="ph">Mobile number</label>
       <input type="tel" id="ph" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" maxlength="20" required>
       <div class="check"><input type="checkbox" id="consent"><label for="consent" style="margin:0;font-weight:500">I accept the campaign terms. Sash Afrique will use my name and number only to verify me, prevent duplicate entries and manage my reward.<span id="privacyLink"></span></label></div>
       <div class="check"><input type="checkbox" id="marketing"><label for="marketing" style="margin:0;font-weight:500">Optional: send me future offers from Sash Afrique.</label></div>
@@ -262,7 +262,7 @@ $('detailsForm').onsubmit = async e => {
   const first = $('fn').value.trim(), last = $('ln').value.trim(), ph = $('ph').value.trim();
   const lookup = $('consent').closest('.check').hidden;
   if (!lookup && (!first || !last)) return $('detailsErr').textContent = 'Please enter your first and last name.';
-  if (ph.replace(/\D/g, '').length < 9) return $('detailsErr').textContent = 'Please enter your WhatsApp number.';
+  if (ph.replace(/\D/g, '').length < 9) return $('detailsErr').textContent = 'Please enter your mobile number.';
   if (!lookup && !$('consent').checked) return $('detailsErr').textContent = 'Please accept the campaign terms to continue.';
   $('sendBtn').disabled = true; $('sendBtn').textContent = 'SENDING…';
   try {

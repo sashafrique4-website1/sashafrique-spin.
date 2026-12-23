@@ -43,7 +43,7 @@ var DEFAULT_SETTINGS = [
   ['whatsapp_number', '', 'Digits only, e.g. 233XXXXXXXXX'],
   ['terms_discount_calc', '5% is calculated on the eligible product subtotal before delivery charges.', 'CONFIRM (brief recommendation)'],
   ['terms_combination', 'Cannot be combined with other discounts or promotions.', 'CONFIRM (brief recommendation)'],
-  ['terms_transfer', 'One voucher per verified phone number. Non-transferable and tied to the verified WhatsApp number.', 'CONFIRM (brief recommendation)'],
+  ['terms_transfer', 'One voucher per verified phone number. Non-transferable and tied to the verified phone number.', 'CONFIRM (brief recommendation)'],
   ['terms_eligible', '', 'Which products/orders qualify — REQUIRED before launch'],
   ['terms_min_order', '', 'Minimum order value, or "No minimum order value."'],
   ['terms_channels', 'Valid only on orders placed at sashafrique.com. Enter your code at checkout. It works once and cannot be used on WhatsApp orders.', 'Website only (approved)'],
@@ -326,7 +326,7 @@ function apiRequestOtp_(req) {
   rateLimit_('otpdev:' + device, 8, 3600);
   rateLimit_('otpglobal', 400, 60);
   var phone = normPhone_(req.phone);
-  if (!phone) fail_('bad_phone', 'Please enter a valid WhatsApp/mobile number, e.g. 024 123 4567.');
+  if (!phone) fail_('bad_phone', 'Please enter a valid mobile number, e.g. 024 123 4567.');
   var first = clean_(req.first_name, 40), last = clean_(req.last_name, 40);
   var existing = p.store.find('Vouchers', 'phone', phone);
   var state = campaignState_(s);
@@ -510,7 +510,7 @@ function apiAdminRedeem_(req) {
   return p.withLock(function () {
     var v = p.store.find('Vouchers', 'code', code);
     if (!v) fail_('not_found', 'No voucher with that code.');
-    if (phoneCheck && phoneCheck !== v.phone) fail_('phone_mismatch', 'That WhatsApp number does not match this voucher.');
+    if (phoneCheck && phoneCheck !== v.phone) fail_('phone_mismatch', 'That phone number does not match this voucher.');
     var status = voucherView_(v, s).status;
     if (status === 'redeemed') fail_('already_redeemed', 'This voucher was already redeemed on ' + v.redeemed_at.slice(0, 10) + ' (order ' + v.order_ref + ').');
     if (status === 'cancelled') fail_('cancelled', 'This voucher was cancelled: ' + v.cancel_reason);
@@ -594,7 +594,7 @@ function checkoutAuth_(req) {
 
 function checkoutCheck_(v, s, phone) {
   if (!v) fail_('invalid_code', 'This code is not valid.');
-  if (phone && phone !== v.phone) fail_('phone_mismatch', 'This code belongs to a different phone number. Use the WhatsApp number you verified.');
+  if (phone && phone !== v.phone) fail_('phone_mismatch', 'This code belongs to a different phone number. Use the phone number you verified.');
   var status = voucherView_(v, s).status;
   if (status === 'redeemed') fail_('already_used', 'This code has already been used.');
   if (status === 'cancelled') fail_('invalid_code', 'This code is no longer valid.');
