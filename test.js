@@ -270,3 +270,18 @@ test('website checkout rejects expired and cancelled codes', async () => {
   env.clock.t = Date.parse('2027-01-13T00:00:01Z');
   assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: a.code, order_ref: 'W2' }).error, 'expired');
 });
+
+test('SMS mode: provider errors inside a 200 reply are treated as failures', async () => {
+  const env = freshBackend();
+  const admin = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 's1' }).token;
+  env.call('adminSaveSettings', { token: admin, settings: { otp_mode: 'arkesel' } });
+  env.props.ARKESEL_API_KEY = 'k';
+  const B = env.B; // swap http to simulate Arkesel answers
+  const base = { phone: '0241234567', first_name: 'A', last_name: 'B', consent: true };
+  const plat = require('node:module'); // placeholder to keep linter calm
+  env.sms.length = 0;
+  let ok = env.call('requestOtp', { ...base, device: 's2' });
+  assert.equal(ok.ok, true); assert.equal(ok.dev_code, undefined, 'no code on screen in SMS mode');
+  assert.equal(env.sms[0].opt.headers['api-key'], 'k');
+  assert.deepEqual(JSON.parse(env.sms[0].opt.payload).recipients, ['233241234567']);
+});

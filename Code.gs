@@ -10,7 +10,7 @@
  * Every valid participant gets exactly one 5% voucher per verified phone.
  */
 
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 var DISCOUNT_PCT = 5; // fixed by the approved campaign — not a setting
 
 var SHEETS = {
@@ -383,6 +383,10 @@ function sendOtp_(s, phone, msg) {
     return { ok: false };
   }
   var good = r.code >= 200 && r.code < 300;
+  if (good) { // providers can answer 200 with an error inside the body (e.g. no balance)
+    try { var b = JSON.parse(r.text); var st = String(b.status || b.code || '').toLowerCase();
+      if (st && ['success', 'ok', '1000', '0000'].indexOf(st) < 0) good = false; } catch (e) { }
+  }
   if (!good) audit_('system', 'sms_failed', phone, '', mode + ' ' + r.code + ' ' + String(r.text).slice(0, 200));
   return { ok: good };
 }
