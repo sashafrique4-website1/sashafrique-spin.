@@ -10,7 +10,7 @@
  * Every valid participant gets exactly one 5% voucher per verified phone.
  */
 
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var DISCOUNT_PCT = 5; // fixed by the approved campaign — not a setting
 
 var SHEETS = {
@@ -46,7 +46,7 @@ var DEFAULT_SETTINGS = [
   ['terms_transfer', 'One voucher per verified phone number. Non-transferable and tied to the verified WhatsApp number.', 'CONFIRM (brief recommendation)'],
   ['terms_eligible', '', 'Which products/orders qualify — REQUIRED before launch'],
   ['terms_min_order', '', 'Minimum order value, or "No minimum order value."'],
-  ['terms_channels', '', 'Website only, or WhatsApp/manual orders too'],
+  ['terms_channels', 'Valid only on orders placed at sashafrique.com. Enter your code at checkout. It works once and cannot be used on WhatsApp orders.', 'Website only (approved)'],
   ['terms_refunds', '', 'What happens if an order using the voucher is cancelled/refunded'],
   ['privacy_url', '', 'Link to the full privacy policy'],
   ['retention_days', '365', 'How long participant records are kept']
@@ -171,7 +171,8 @@ var ROUTES = {
   config: apiConfig_, track: apiTrack_, requestOtp: apiRequestOtp_, verifyOtp: apiVerifyOtp_, spin: apiSpin_,
   adminLogin: apiAdminLogin_, adminStats: apiAdminStats_, adminSearch: apiAdminSearch_,
   adminRedeem: apiAdminRedeem_, adminCancel: apiAdminCancel_, adminExport: apiAdminExport_,
-  adminSettings: apiAdminSettings_, adminSaveSettings: apiAdminSaveSettings_, adminAudit: apiAdminAudit_
+  adminSettings: apiAdminSettings_, adminSaveSettings: apiAdminSaveSettings_, adminAudit: apiAdminAudit_,
+  checkoutValidate: apiCheckoutValidate_, checkoutRedeem: apiCheckoutRedeem_
 };
 
 function handle(req) {
@@ -489,7 +490,8 @@ function apiAdminSearch_(req) {
 }
 
 function apiAdminRedeem_(req) {
-  var t = admin_(req), s = S_(), p = plat_();
+  // Codes are redeemed by the website checkout. Manual redemption is an admin-only exception path.
+  var t = admin_(req, true), s = S_(), p = plat_();
   var code = clean_(req.code, 20).toUpperCase(), ref = clean_(req.order_ref, 60);
   if (!ref) fail_('order_ref_required', 'Enter the order reference before marking a voucher redeemed.');
   var phoneCheck = req.phone ? normPhone_(req.phone) : null;
@@ -564,6 +566,57 @@ function apiAdminAudit_(req) {
   admin_(req);
   var rows = plat_().store.all('Audit').reverse().slice(0, Math.min(500, num_(req.limit, 200)));
   return ok_({ rows: rows.map(function (r) { return { ts: r.ts, actor: r.actor, action: r.action, phone: r.phone, code: r.code, details: r.details }; }) });
+}
+
+
+// ───────────────────────── website checkout API ─────────────────────────
+// Called by the sashafrique.com checkout SERVER (never from the browser), with the
+// CHECKOUT_API_KEY stored in Script Properties. Codes work once, on the website only.
+function checkoutAuth_(req) {
+  var key = plat_().prop('CHECKOUT_API_KEY');
+  if (!key) fail_('not_configured', 'Checkout is not connected yet.');
+  var given = String(req.api_key || '');
+  var a = plat_().sha256(given), b = plat_().sha256(key);
+  if (a !== b) { rateLimit_('ckbad', 30, 600); fail_('bad_api_key', 'Not authorised.'); }
+}
+
+function checkoutCheck_(v, s, phone) {
+  if (!v) fail_('invalid_code', 'This code is not valid.');
+  if (phone && phone !== v.phone) fail_('phone_mismatch', 'This code belongs to a different phone number. Use the WhatsApp number you verified.');
+  var status = voucherView_(v, s).status;
+  if (status === 'redeemed') fail_('already_used', 'This code has already been used.');
+  if (status === 'cancelled') fail_('invalid_code', 'This code is no longer valid.');
+  if (status === 'expired') fail_('expired', 'This code has expired.');
+}
+
+/** Check a code at checkout without using it. */
+function apiCheckoutValidate_(req) {
+  checkoutAuth_(req);
+  var s = S_(), p = plat_(), code = clean_(req.code, 20).toUpperCase().replace(/\s/g, '');
+  rateLimit_('ckval:' + code, 30, 600);
+  var phone = req.phone ? normPhone_(req.phone) : null;
+  if (req.phone && !phone) fail_('bad_phone', 'Please enter a valid phone number.');
+  var v = p.store.find('Vouchers', 'code', code);
+  checkoutCheck_(v, s, phone);
+  return ok_({ valid: true, code: v.code, discount_pct: DISCOUNT_PCT, first_name: v.first_name, expires_at: v.expires_at });
+}
+
+/** Use the code on a confirmed website order. One time only; repeating with the same order is safe. */
+function apiCheckoutRedeem_(req) {
+  checkoutAuth_(req);
+  var s = S_(), p = plat_(), code = clean_(req.code, 20).toUpperCase().replace(/\s/g, ''), ref = clean_(req.order_ref, 60);
+  if (!ref) fail_('order_ref_required', 'order_ref is required.');
+  var phone = req.phone ? normPhone_(req.phone) : null;
+  return p.withLock(function () {
+    var v = p.store.find('Vouchers', 'code', code);
+    if (v && v.status === 'redeemed' && v.order_ref === ref && v.redeemed_by === 'website')
+      return ok_({ redeemed: true, code: v.code, discount_pct: DISCOUNT_PCT, order_ref: ref, already: true });
+    checkoutCheck_(v, s, phone);
+    v.status = 'redeemed'; v.redeemed_at = iso_(p.now()); v.order_ref = ref; v.redeemed_by = 'website';
+    p.store.update('Vouchers', v);
+    audit_('website', 'voucher_redeemed', v.phone, code, 'order ' + ref + (req.subtotal ? ' · subtotal ' + clean_(req.subtotal, 20) : ''));
+    return ok_({ redeemed: true, code: v.code, discount_pct: DISCOUNT_PCT, order_ref: ref });
+  });
 }
 
 // For Node tests (ignored by Apps Script)

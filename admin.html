@@ -172,12 +172,14 @@ function openVoucher(v) {
   ${v.redeemed_at ? `<dt>Redeemed</dt><dd>${fmt(v.redeemed_at)} by ${esc(v.redeemed_by)}</dd><dt>Order ref</dt><dd>${esc(v.order_ref)}</dd>` : ''}
   ${v.cancelled_at ? `<dt>Cancelled</dt><dd>${fmt(v.cancelled_at)}: ${esc(v.cancel_reason)}</dd>` : ''}
   <dt>Marketing consent</dt><dd>${esc(v.marketing_consent || 'no')}</dd></dl>
-  ${can ? `<div class="card" style="background:#101010"><h3>Mark redeemed</h3><p class="note">Only after confirming the order qualifies. Confirm the customer's WhatsApp number matches the one above.</p>
+  ${v.status === 'redeemed' && v.redeemed_by === 'website' ? `<p class="note" style="margin-bottom:12px">✓ Used at website checkout.</p>` : ''}
+  ${can && role !== 'admin' ? `<p class="note">Codes are used automatically at checkout on sashafrique.com. They can't be applied to WhatsApp orders.</p>` : ''}
+  ${can && role === 'admin' ? `<div class="card" style="background:#101010"><h3>Manual redeem (exceptions only)</h3><p class="note">Codes are normally used at website checkout. Only use this if the website could not apply a valid code. Confirm the customer's WhatsApp number matches.</p>
     <label>Order reference (required)</label><input id="ref" placeholder="e.g. 2205">
     <label>Customer's WhatsApp number (optional check)</label><input id="rphone" placeholder="024 123 4567">
     <label>Note (optional)</label><input id="rnote">
     <button class="btn" id="redeemBtn" style="margin-top:12px;width:100%">MARK AS REDEEMED</button></div>
-    ${role === 'admin' ? `<div class="card" style="background:#101010"><h3>Cancel voucher</h3><label>Reason (required)</label><input id="creason"><button class="btn danger" id="cancelBtn" style="margin-top:12px;width:100%">CANCEL VOUCHER</button></div>` : ''}` : ''}
+    <div class="card" style="background:#101010"><h3>Cancel voucher</h3><label>Reason (required)</label><input id="creason"><button class="btn danger" id="cancelBtn" style="margin-top:12px;width:100%">CANCEL VOUCHER</button></div>` : ''}
   <div class="msg" id="omsg"></div>`;
   $('ov').classList.add('on');
   if ($('redeemBtn')) $('redeemBtn').onclick = async () => {

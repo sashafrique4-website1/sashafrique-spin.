@@ -18,7 +18,6 @@ body{background:radial-gradient(120% 60% at 50% 0%,#2a2108 0%,var(--k) 60%) fixe
 .wrap{max-width:460px;margin:0 auto;padding:22px 20px calc(36px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
-.sound{background:none;border:1px solid #333;color:var(--mut);border-radius:20px;padding:6px 12px;font:600 12px Montserrat;cursor:pointer}
 .screen{display:none;flex:1;flex-direction:column;animation:in .35s ease}
 .screen.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -80,7 +79,6 @@ footer a{color:#888}
     <div class="brand">
       Sash Afrique
     </div>
-    <button class="sound" id="soundBtn" type="button" aria-pressed="false">🔇 Sound off</button>
   </header>
 
   <!-- loading -->
@@ -168,7 +166,7 @@ const qs = new URLSearchParams(location.search);
 const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && qs.get('api')) || API_URL;
 
 const $ = id => document.getElementById(id);
-let CFG = null, phone = '', token = '', resendTimer = null, soundOn = false;
+let CFG = null, phone = '', token = '', resendTimer = null;
 const store = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { const m = {}; return { getItem: k => m[k] || null, setItem: (k, v) => m[k] = v }; } })();
 const device = store.getItem('sa5_device') || (() => { const d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.setItem('sa5_device', d); return d; })();
 
@@ -207,31 +205,20 @@ $('wheelA').innerHTML = wheelSVG(); $('wheelB').innerHTML = wheelSVG();
 // idle drift on the landing wheel
 let idle = 0; (function drift() { idle += 0.12; const g = $('wheelA').querySelector('.rot'); if (g) g.style.transform = `rotate(${idle}deg)`; requestAnimationFrame(drift); })();
 
-// sound: off by default; simple synthesized ticks
-let actx = null;
-$('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off'; $('soundBtn').setAttribute('aria-pressed', soundOn); if (soundOn && !actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } };
-function tick(freq = 1400, dur = 0.03, vol = 0.12) {
-  if (!soundOn || !actx) return;
-  const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq; o.type = 'square';
-  g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
-  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
-}
-
 /** Spins and settles on a 5% OFF segment. Every yellow segment says 5% OFF, so there is no near-miss. */
 function spinWheel(el) {
   return new Promise(res => {
     const g = el.querySelector('.rot');
     const target = 360 * 6 + (Math.floor(Math.random() * 5) * 2) * (360 / SEG) * -1 + 360; // land on a prize segment centre
     const over = 9; // drift just past the centre, then settle back
-    const T1 = 4600, T2 = 700, t0 = performance.now(); let lastSeg = -1;
+    const T1 = 4600, T2 = 700, t0 = performance.now();
     const end1 = target + over;
     function frame(now) {
       const t = now - t0; let ang;
       if (t < T1) { const u = t / T1; ang = end1 * (1 - Math.pow(1 - u, 3.2)); }
       else if (t < T1 + T2) { const u = (t - T1) / T2; ang = end1 - over * (0.5 - 0.5 * Math.cos(Math.PI * u)); }
-      else { g.style.transform = `rotate(${target}deg)`; tick(900, 0.08, 0.15); return res(); }
+      else { g.style.transform = `rotate(${target}deg)`; return res(); }
       g.style.transform = `rotate(${ang}deg)`;
-      const seg = Math.floor((ang + 18) / 36); if (seg !== lastSeg) { lastSeg = seg; tick(); }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -333,18 +320,17 @@ $('spinBtn').onclick = async () => {
 
 function showResult(v, repeat) {
   const box = $('resultBox');
-  const waNum = (CFG.whatsapp || '').replace(/\D/g, '');
+  const waNum = (CFG.whatsapp || '').replace(/\D/g, ''); // used only for help if a code is invalid
   const codeBlock = `<div class="code"><small>YOUR UNIQUE CODE</small><b id="codeText">${esc(v.code)}</b></div>
     <button class="btn ghost" id="copyBtn" type="button">COPY CODE</button>`;
-  const orderBtns = `<a class="btn" id="orderBtn" href="${esc(CFG.order_url || 'https://sashafrique.com/order')}" target="_blank" rel="noopener">ORDER NOW</a>` +
-    (waNum ? `<a class="btn ghost" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hello Sash Afrique, I won 5% OFF in the anniversary Spin & Win. My code is ' + v.code + '.')}" target="_blank" rel="noopener">CHAT WITH US ON WHATSAPP</a>` : '');
+  const orderBtns = `<a class="btn" id="orderBtn" href="${esc(CFG.order_url || 'https://sashafrique.com/order')}" target="_blank" rel="noopener">ORDER ON SASHAFRIQUE.COM</a>`;
   if (v.status === 'issued') {
     box.innerHTML = (repeat
       ? `<div class="kicker">Welcome back</div><h2 style="margin-top:8px">Your anniversary reward is already waiting</h2><p class="sub">Here is your existing 5% discount code.</p>`
       : `<div class="kicker">${v.first_name ? 'Congratulations, ' + esc(v.first_name) : 'Congratulations'}</div><h2 style="margin-top:8px">YOU'VE WON!</h2><div class="big">5% OFF</div><p class="sub">your Sash Afrique order</p>`) +
       codeBlock +
       `<p class="note">Valid until ${esc(fmtDate(v.expires_at))}</p>
-      <div class="card redeem"><b style="color:#FAB202">How to use it</b><br>Copy your unique anniversary code and use it when placing your order. You'll need to provide the WhatsApp number you verified to claim your reward. Our team will validate your code and apply your discount before confirming payment.</div>` + orderBtns;
+      <div class="card redeem"><b style="color:#FAB202">How to use it</b><br>1. Copy your code.<br>2. Place your order at <b>sashafrique.com</b>.<br>3. Enter the code at checkout with the WhatsApp number you verified. Your 5% comes off automatically.<br><span style="color:#a8a8a8;font-size:13px">The code works once, on the website only. It can't be used on WhatsApp orders.</span></div>` + orderBtns;
     if (!repeat) confetti();
   } else if (v.status === 'redeemed') {
     box.innerHTML = `<div style="font-size:56px;margin-top:20px">💛</div><h2>Already redeemed</h2><p class="sub">This anniversary voucher has already been redeemed. Thank you for celebrating five years with Sash Afrique.</p><div class="code"><small>YOUR CODE</small><b>${esc(v.code)}</b></div>`;

@@ -24,6 +24,7 @@ The browser never decides the prize. Every voucher is created by `Code.gs` after
    - `STAFF_PASSWORD`: different password for Achiever Support (check and redeem only)
    - `TOKEN_SECRET`: already created by setup; leave it
    - SMS provider key (Step 3), e.g. `ARKESEL_API_KEY`
+   - `CHECKOUT_API_KEY`: a long random value for the sashafrique.com checkout (see CHECKOUT_API.md)
 5. **Deploy → New deployment → Web app.** Execute as: **Me**. Who has access: **Anyone**. Deploy and copy the **/exec URL**.
 6. Later code changes: **Deploy → Manage deployments → Edit → Version: New version.** This keeps the same /exec URL.
 
@@ -55,7 +56,8 @@ Change `otp_mode` in the dashboard under **Campaign settings**, then test with y
 
 - [ ] Campaign start date/time (`campaign_start`, blank = open immediately)
 - [ ] Voucher expiry (`voucher_expiry`, currently 12 Jan 2027 23:59, same as campaign end)
-- [ ] Eligible products/orders (`terms_eligible`), minimum order (`terms_min_order`), channels (`terms_channels`), refunds (`terms_refunds`)
+- [ ] Eligible products/orders (`terms_eligible`), minimum order (`terms_min_order`), refunds (`terms_refunds`)
+- [x] Channels: website only (approved). Codes are redeemed at sashafrique.com checkout via CHECKOUT_API.md
 - [ ] Confirm the three recommended terms already filled in (subtotal before delivery, no combining, non-transferable)
 - [ ] Whether it stacks with the bulk discount (5% for 30–70 sashes, 7% for 71+)
 - [ ] `whatsapp_number` and `privacy_url`
@@ -80,7 +82,7 @@ Blank terms are hidden from the public page, so nothing unapproved is shown.
 
 ## Tests
 
-`node --test test.js` runs 19 automated checks: duplicate numbers, repeated spins, expired/single-use OTPs, brute force lockout, resend limits, voucher reuse, expired/cancelled vouchers, pause/close, automatic close after 12 Jan, admin access, audit records and safe CSV export.
+`node --test test.js` runs 21 automated checks (including website checkout redemption): duplicate numbers, repeated spins, expired/single-use OTPs, brute force lockout, resend limits, voucher reuse, expired/cancelled vouchers, pause/close, automatic close after 12 Jan, admin access, audit records and safe CSV export.
 `node devserver.js` runs the whole site locally with a throwaway in-memory database (staff password `staff-dev`, admin `admin-dev`).
 
 ## Data

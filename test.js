@@ -12,7 +12,7 @@ function freshBackend() {
   B.DEFAULT_SETTINGS.forEach(d => tables.Settings.push({ key: d[0], value: d[1], note: d[2] }));
   const clock = { t: Date.parse('2027-01-02T10:00:00Z') };
   const cache = {}; const sms = [];
-  const props = { TOKEN_SECRET: 'test-secret', ADMIN_PASSWORD: 'admin-pass', STAFF_PASSWORD: 'staff-pass' };
+  const props = { TOKEN_SECRET: 'test-secret', ADMIN_PASSWORD: 'admin-pass', STAFF_PASSWORD: 'staff-pass', CHECKOUT_API_KEY: 'ck-key' };
   const store = {
     all: n => tables[n].map((r, i) => ({ ...r, _row: i + 2 })),
     find: (n, k, v) => { const i = tables[n].findIndex(r => String(r[k]) === String(v)); return i < 0 ? null : { ...tables[n][i], _row: i + 2 }; },
@@ -150,8 +150,10 @@ test('consent and names are required for new participants', () => {
 test('voucher can be redeemed only once, needs an order reference, and phone must match', async () => {
   const env = freshBackend();
   const v = env.call('spin', { token: await verifiedToken(env) }).voucher;
-  const login = env.call('adminLogin', { name: 'Esther', password: 'staff-pass', device: 'a1' });
-  assert.equal(login.role, 'staff');
+  const staffLogin = env.call('adminLogin', { name: 'Esther', password: 'staff-pass', device: 'a1s' });
+  assert.equal(env.call('adminRedeem', { token: staffLogin.token, code: v.code, order_ref: '1' }).error, 'forbidden');
+  const login = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 'a1' });
+  assert.equal(login.role, 'admin');
   assert.equal(env.call('adminRedeem', { token: login.token, code: v.code }).error, 'order_ref_required');
   assert.equal(env.call('adminRedeem', { token: login.token, code: v.code, order_ref: '2201', phone: '0559999999' }).error, 'phone_mismatch');
   assert.equal(env.call('adminRedeem', { token: login.token, code: v.code, order_ref: '2201', phone: '024 123 4567' }).ok, true);
@@ -171,10 +173,10 @@ test('expired and cancelled vouchers are rejected at redemption', async () => {
   assert.equal(env.call('adminCancel', { token: staff, code: b.code, reason: 'test' }).error, 'forbidden');
   assert.equal(env.call('adminCancel', { token: admin, code: b.code }).error, 'reason_required');
   assert.equal(env.call('adminCancel', { token: admin, code: b.code, reason: 'Duplicate person' }).ok, true);
-  assert.equal(env.call('adminRedeem', { token: staff, code: b.code, order_ref: '1' }).error, 'cancelled');
+  assert.equal(env.call('adminRedeem', { token: admin, code: b.code, order_ref: '1' }).error, 'cancelled');
   env.clock.t = Date.parse('2027-01-13T00:00:01Z');
-  const staff2 = env.call('adminLogin', { name: 'Esther', password: 'staff-pass', device: 'a3b' }).token;
-  assert.equal(env.call('adminRedeem', { token: staff2, code: a.code, order_ref: '1' }).error, 'expired');
+  const admin2 = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 'a3b' }).token;
+  assert.equal(env.call('adminRedeem', { token: admin2, code: a.code, order_ref: '1' }).error, 'expired');
 });
 
 test('campaign closure: paused/closed blocks new vouchers, but winners can still view theirs', async () => {
@@ -238,4 +240,33 @@ test('CSV export neutralises spreadsheet formulas', async () => {
   const admin = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 'a6' }).token;
   const csv = env.call('adminExport', { token: admin }).csv;
   assert.ok(!/,=HYPERLINK/.test(csv));
+});
+
+test('website checkout: needs the API key, validates, redeems once, is safe to retry, rejects reuse', async () => {
+  const env = freshBackend();
+  const v = env.call('spin', { token: await verifiedToken(env) }).voucher;
+  assert.equal(env.call('checkoutValidate', { code: v.code }).error, 'bad_api_key');
+  assert.equal(env.call('checkoutValidate', { api_key: 'wrong', code: v.code }).error, 'bad_api_key');
+  const ok = env.call('checkoutValidate', { api_key: 'ck-key', code: v.code.toLowerCase(), phone: '0241234567' });
+  assert.equal(ok.valid, true); assert.equal(ok.discount_pct, 5);
+  assert.equal(env.call('checkoutValidate', { api_key: 'ck-key', code: v.code, phone: '0559999999' }).error, 'phone_mismatch');
+  assert.equal(env.call('checkoutValidate', { api_key: 'ck-key', code: 'SA5-AAAA-BBBB' }).error, 'invalid_code');
+  assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: v.code }).error, 'order_ref_required');
+  const r = env.call('checkoutRedeem', { api_key: 'ck-key', code: v.code, order_ref: 'WEB-1001', phone: '0241234567' });
+  assert.equal(r.redeemed, true);
+  assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: v.code, order_ref: 'WEB-1001' }).already, true, 'retry of same order is safe');
+  assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: v.code, order_ref: 'WEB-1002' }).error, 'already_used');
+  assert.equal(env.call('checkoutValidate', { api_key: 'ck-key', code: v.code }).error, 'already_used');
+  assert.equal(env.tables.Vouchers[0].redeemed_by, 'website');
+});
+
+test('website checkout rejects expired and cancelled codes', async () => {
+  const env = freshBackend();
+  const a = env.call('spin', { token: await verifiedToken(env, '0241234567') }).voucher;
+  const b = env.call('spin', { token: await verifiedToken(env, '0501234567') }).voucher;
+  const admin = env.call('adminLogin', { name: 'Naboat', password: 'admin-pass', device: 'k1' }).token;
+  env.call('adminCancel', { token: admin, code: b.code, reason: 'duplicate' });
+  assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: b.code, order_ref: 'W1' }).error, 'invalid_code');
+  env.clock.t = Date.parse('2027-01-13T00:00:01Z');
+  assert.equal(env.call('checkoutRedeem', { api_key: 'ck-key', code: a.code, order_ref: 'W2' }).error, 'expired');
 });

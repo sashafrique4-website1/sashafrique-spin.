@@ -2,31 +2,25 @@
 
 Dashboard: **https://spin.sashafrique.com/admin.html**. Sign in with **your own name** and the staff password. Your name is recorded on everything you do.
 
-## When an achiever says "I won 5% OFF"
+## How codes are used
 
-1. Ask for **the voucher code** (looks like `SA5-7KQM-2XRB`) **and the WhatsApp number they verified with.**
-2. In **Check & redeem**, type the code (or their number) and press **Search**.
-3. Read the status:
-   - **ISSUED**: valid. Continue.
-   - **REDEEMED**: already used. Tell them kindly; it cannot be used twice.
-   - **EXPIRED**: past the expiry date. It cannot be applied.
-   - **CANCELLED**: not valid. Escalate to an admin if they disagree.
-4. Check the number they give matches the **Verified number** on the voucher. The voucher is not transferable.
-5. Confirm the order qualifies under the campaign terms (eligible products, minimum order, channel).
-6. Apply **5%** to the **eligible product subtotal before delivery** (unless management changes this rule).
-7. Only after the order is confirmed, open the voucher → enter the **order reference** (e.g. the Order ID from the order system) → optionally type their number in the check box → **Mark as redeemed.**
+Spin & Win codes work **only on orders placed at sashafrique.com**. The achiever enters the code at checkout with the WhatsApp number they verified, and the website takes 5% off the eligible subtotal automatically. Each code works **once**. **Codes cannot be applied to WhatsApp orders.**
 
-Never mark a voucher redeemed before the order is real. It cannot be undone.
+## When an achiever asks about their code
 
-## Manual / WhatsApp orders
-
-Do the same steps. Put the order ID from the order system as the order reference so Finance can match it later.
+1. In **Check & redeem**, search the code or their WhatsApp number.
+2. Read the status:
+   - **ISSUED**: valid and unused. Guide them to order at sashafrique.com and enter it at checkout.
+   - **REDEEMED**: already used ("Used at website checkout" shows the order). It cannot be used again.
+   - **EXPIRED** or **CANCELLED**: not valid.
+3. If they want to order on WhatsApp, explain kindly that the anniversary code only works on the website, and send them the link.
 
 ## Common situations
 
 | Situation | What to do |
 |---|---|
 | Achiever lost their code | Search their WhatsApp number. Or ask them to open the link again and verify the same number; they will see the same code. |
+| Website says the code is invalid but it shows ISSUED here | Check they used the verified number at checkout. If the website still fails, tell an admin, who can do a manual redeem as an exception. |
 | "I didn't get the SMS code" | Check the number; they can press Resend after 60 seconds (max 5 per hour). If still nothing, note it and tell an admin. |
 | "It says too many wrong codes" | They must wait 30 minutes. This protects against guessing. |
 | Wants to use two codes on one order | Not allowed: one voucher per order. |
@@ -37,6 +31,7 @@ Do the same steps. Put the order ID from the order system as the order reference
 ## Admins only
 
 - **Campaign settings:** pause or close the campaign, change dates and terms, switch SMS mode. All changes are logged.
+- **Manual redeem (exceptions only):** if the website could not apply a valid code; needs the order reference.
 - **Cancel voucher:** requires a reason.
 - **Export CSV:** for Finance reconciliation.
 - Never edit the Google Sheet directly. Use the dashboard so every change is in the Audit log.
