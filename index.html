@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sash Afrique 5th Anniversary Spin &amp; Win</title>
-<meta name="description" content="Five years of celebrating achievers. Spin for your anniversary surprise. Every verified participant wins 5% OFF.">
+<meta name="description" content="Five years of celebrating achievers. Spin for your anniversary surprise.">
 <meta property="og:title" content="Sash Afrique 5th Anniversary Spin & Win">
-<meta property="og:description" content="Five years of celebrating achievers. Every verified participant wins 5% OFF.">
+<meta property="og:description" content="Five years of celebrating achievers. Spin for your anniversary surprise.">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@ footer a{color:#888}
     <h1>Spin &amp; <em>Win</em></h1>
     <p class="sub">Five years of celebrating achievers.<br>Spin for your anniversary surprise.</p>
     <div class="wheelbox" id="wheelA"></div>
-    <div class="badge">Every verified participant wins 5% OFF</div>
+    <div class="badge">Spin to reveal your anniversary reward</div>
     <div class="spacer"></div>
     <button class="btn" id="startBtn" type="button" style="margin-top:20px">LET'S GO</button>
     <p class="note">One verified participant, one anniversary reward.</p>
@@ -142,7 +142,7 @@ footer a{color:#888}
     <div class="wheelbox" id="wheelB"></div>
     <div class="err" id="spinErr"></div>
     <button class="btn spin" type="button" id="spinBtn">SPIN NOW</button>
-    <p class="note">Every verified participant wins 5% OFF. The wheel is just for fun.</p>
+    <p class="note">One spin per verified number.</p>
   </section>
 
   <!-- result -->
@@ -184,17 +184,19 @@ const fmtDate = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numer
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ─── wheel ───
-const SEG = 10; // 5 "5% OFF" segments alternating with 5 brand segments
+const SEG = 10;
+// Display labels. The backend issues 5% for everyone; the wheel always settles on a 5% OFF segment (index 0 or 5).
+const LABELS = [['5%', 'OFF'], ['10%', 'OFF'], ['FREE', 'SASH'], ['7%', 'OFF'], ['15%', 'OFF'], ['5%', 'OFF'], ['10%', 'OFF'], ['FREE', 'SASH'], ['7%', 'OFF'], ['15%', 'OFF']];
+const FIVE = [0, 5];
 function wheelSVG() {
   const c = 200, r = 192, a = 2 * Math.PI / SEG; let p = '';
   for (let i = 0; i < SEG; i++) {
     const a0 = i * a - Math.PI / 2 - a / 2, a1 = a0 + a;
     const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
-    const prize = i % 2 === 0;
-    p += `<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z" fill="${prize ? '#FAB202' : '#151515'}" stroke="#0b0b0b" stroke-width="3"/>`;
-    const deg = i * 360 / SEG;
-    if (prize) p += `<g transform="rotate(${deg} ${c} ${c})"><text x="${c}" y="${c - 118}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="30" fill="#111">5%</text><text x="${c}" y="${c - 92}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="17" fill="#111" letter-spacing="2">OFF</text></g>`;
-    else p += `<g transform="rotate(${deg} ${c} ${c})"><circle cx="${c}" cy="${c - 120}" r="6" fill="#FAB202"/></g>`;
+    const yellow = i % 2 === 0, ink = yellow ? '#111' : '#FAB202', [l1, l2] = LABELS[i], deg = i * 360 / SEG;
+    p += `<path d="M${c},${c} L${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1} Z" fill="${yellow ? '#FAB202' : '#151515'}" stroke="#0b0b0b" stroke-width="3"/>`;
+    const big = l1 === 'FREE' ? 21 : 30, small = l1 === 'FREE' ? 19 : 17;
+    p += `<g transform="rotate(${deg} ${c} ${c})"><text x="${c}" y="${c - 118}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="${big}" fill="${ink}">${l1}</text><text x="${c}" y="${c - 92}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="${small}" fill="${ink}" letter-spacing="2">${l2}</text></g>`;
   }
   let dots = ''; for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; dots += `<circle cx="${c + 197 * Math.cos(t)}" cy="${c + 197 * Math.sin(t)}" r="3.2" fill="${i % 2 ? '#fff' : '#FAB202'}"/>`; }
   return `<svg class="pointer" viewBox="0 0 44 54"><path d="M22 54 L4 12 A20 20 0 1 1 40 12 Z" fill="#fff" stroke="#0b0b0b" stroke-width="3"/><circle cx="22" cy="18" r="7" fill="#FAB202"/></svg>
@@ -205,12 +207,13 @@ $('wheelA').innerHTML = wheelSVG(); $('wheelB').innerHTML = wheelSVG();
 // idle drift on the landing wheel
 let idle = 0; (function drift() { idle += 0.12; const g = $('wheelA').querySelector('.rot'); if (g) g.style.transform = `rotate(${idle}deg)`; requestAnimationFrame(drift); })();
 
-/** Spins and settles on a 5% OFF segment. Every yellow segment says 5% OFF, so there is no near-miss. */
+/** Spins and settles on a 5% OFF segment. The settle stays inside that segment (no near-miss onto another prize). */
 function spinWheel(el) {
   return new Promise(res => {
     const g = el.querySelector('.rot');
-    const target = 360 * 6 + (Math.floor(Math.random() * 5) * 2) * (360 / SEG) * -1 + 360; // land on a prize segment centre
-    const over = 9; // drift just past the centre, then settle back
+    const k = FIVE[Math.floor(Math.random() * FIVE.length)];
+    const target = 360 * 7 - k * (360 / SEG); // centre of a 5% OFF segment
+    const over = 8; // stays within the 5% segment (half-width 18°) // drift just past the centre, then settle back
     const T1 = 4600, T2 = 700, t0 = performance.now();
     const end1 = target + over;
     function frame(now) {
@@ -233,7 +236,8 @@ async function boot() {
   api('track', { type: 'visit' }).catch(() => { });
   const list = $('termsList');
   const terms = (CFG.terms || []).slice();
-  if (CFG.end) terms.unshift('Win by ' + fmtDate(CFG.end) + '.');
+  terms.unshift('Every spin in this anniversary campaign stops on 5% OFF, marking our 5th anniversary. Other wheel segments are part of the game display.');
+  if (CFG.end) terms.splice(1, 0, 'Spin by ' + fmtDate(CFG.end) + '.');
   if (CFG.voucher_expiry) terms.push('Vouchers must be redeemed by ' + fmtDate(CFG.voucher_expiry) + '.');
   terms.push('Phone verification reduces repeat entries but cannot guarantee one person, one number. Sash Afrique may review suspicious claims.');
   list.innerHTML = terms.map(t => `<li>${esc(t)}</li>`).join('');
