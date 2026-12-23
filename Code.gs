@@ -154,6 +154,14 @@ function setup() {
   return 'Setup complete. Now set ADMIN_PASSWORD and STAFF_PASSWORD in Script Properties.';
 }
 
+/** Run once from the editor: creates a strong CHECKOUT_API_KEY, saves it in Script Properties and shows it in the log. */
+function makeCheckoutKey() {
+  var k = 'sa5_' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('CHECKOUT_API_KEY', k);
+  Logger.log('CHECKOUT_API_KEY saved. Give this to the website developer only: ' + k);
+  return k;
+}
+
 // ───────────────────────── web entry points ─────────────────────────
 function doPost(e) {
   var req = {};
